@@ -1,9 +1,10 @@
-using NUnit.Framework;
 using Canducci.GeneratePassword;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
+using NUnit.Framework;
 
 namespace Test.Canducci.GeneratePassword
 {
+    [TestFixture]
     public class Tests
     {
         [SetUp]
@@ -56,7 +57,7 @@ namespace Test.Canducci.GeneratePassword
         [Test]
         public void TestBCryptInstance()
         {
-            BCrypt bCrypt = new BCrypt(new BCryptConfiguration());            
+            BCrypt bCrypt = new BCrypt(new BCryptConfiguration());
             Assert.IsInstanceOf<BCrypt>(bCrypt);
         }
 
@@ -67,7 +68,7 @@ namespace Test.Canducci.GeneratePassword
             BCryptConfiguration configuration = new BCryptConfiguration();
             BCrypt bCrypt = new BCrypt(configuration);
             BCryptValue bCryptValue = bCrypt.Hash(password);
-            Assert.IsTrue(bCrypt.Valid(password, bCryptValue));            
+            Assert.IsTrue(bCrypt.Valid(password, bCryptValue));
         }
 
         [Test]
@@ -195,7 +196,7 @@ namespace Test.Canducci.GeneratePassword
         {
             const int length = 75;
             string password = "@a$bcdef#";
-            BCryptConfiguration configuration = 
+            BCryptConfiguration configuration =
                 new BCryptConfiguration(KeyDerivationPrf.HMACSHA512, 2000, length, length);
             BCrypt bCrypt = new BCrypt(configuration);
             BCryptValue bCryptValue = bCrypt.Hash(password);
