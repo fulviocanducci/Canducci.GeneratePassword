@@ -1,5 +1,5 @@
-using System;
 using Microsoft.Extensions.DependencyInjection;
+using System;
 
 namespace Canducci.GeneratePassword.Extensions.DependencyInjection
 {
@@ -11,9 +11,7 @@ namespace Canducci.GeneratePassword.Extensions.DependencyInjection
         /// <param name="services">IServiceCollection</param>
         /// <param name="configuration">Pbkdf2Configuration</param>
         /// <returns>IServiceCollection</returns>
-        public static IServiceCollection AddPbkdf2PasswordHasher(
-            this IServiceCollection services,
-            Action<Pbkdf2Configuration> configuration = null)
+        public static IServiceCollection AddPbkdf2PasswordHasher(this IServiceCollection services, Action<Pbkdf2Configuration> configuration = null)
         {
             Pbkdf2Configuration config = new Pbkdf2Configuration();
             configuration?.Invoke(config);
@@ -33,9 +31,7 @@ namespace Canducci.GeneratePassword.Extensions.DependencyInjection
         /// <param name="configuration">BCryptConfiguration</param>
         /// <returns>IServiceCollection</returns>
         [Obsolete("AddGeneratePassword is a legacy name. Use AddPbkdf2PasswordHasher instead.")]
-        public static IServiceCollection AddGeneratePassword(
-            this IServiceCollection services,
-            Action<BCryptConfiguration> configuration = null)
+        public static IServiceCollection AddGeneratePassword(this IServiceCollection services, Action<BCryptConfiguration> configuration = null)
         {
             BCryptConfiguration config = new BCryptConfiguration();
             configuration?.Invoke(config);
