@@ -23,13 +23,7 @@ namespace Canducci.GeneratePassword.Argon2id
                 rng.GetBytes(salt);
             }
 
-            byte[] hash = ComputeHash(
-                password,
-                salt,
-                Configuration.IterationCount,
-                Configuration.MemorySizeKb,
-                Configuration.DegreeOfParallelism,
-                Configuration.HashBytesLength);
+            byte[] hash = ComputeHash(password, salt, Configuration.IterationCount, Configuration.MemorySizeKb, Configuration.DegreeOfParallelism, Configuration.HashBytesLength);
 
             return new Argon2idValue(Convert.ToBase64String(salt), Convert.ToBase64String(hash));
         }
@@ -37,12 +31,7 @@ namespace Canducci.GeneratePassword.Argon2id
         public string HashEncoded(string password)
         {
             IArgon2idValue value = Hash(password);
-            return Argon2idValue.Encode(
-                Configuration.IterationCount,
-                Configuration.MemorySizeKb,
-                Configuration.DegreeOfParallelism,
-                value.Salt,
-                value.Hashed);
+            return Argon2idValue.Encode(Configuration.IterationCount, Configuration.MemorySizeKb, Configuration.DegreeOfParallelism, value.Salt, value.Hashed);
         }
 
         public bool Valid(string password, IArgon2idValue value)
@@ -74,13 +63,7 @@ namespace Canducci.GeneratePassword.Argon2id
                 return false;
             }
 
-            byte[] computedHash = ComputeHash(
-                password,
-                saltBytes,
-                Configuration.IterationCount,
-                Configuration.MemorySizeKb,
-                Configuration.DegreeOfParallelism,
-                Configuration.HashBytesLength);
+            byte[] computedHash = ComputeHash(password, saltBytes, Configuration.IterationCount, Configuration.MemorySizeKb, Configuration.DegreeOfParallelism, Configuration.HashBytesLength);
 
             if (computedHash.Length != storedHashBytes.Length)
             {
@@ -112,20 +95,12 @@ namespace Canducci.GeneratePassword.Argon2id
                 return false;
             }
 
-            if (decoded.IterationCount <= 0 ||
-                decoded.MemorySizeKb <= 0 ||
-                decoded.DegreeOfParallelism <= 0)
+            if (decoded.IterationCount <= 0 || decoded.MemorySizeKb <= 0 || decoded.DegreeOfParallelism <= 0)
             {
                 return false;
             }
 
-            byte[] computedHash = ComputeHash(
-                password,
-                saltBytes,
-                decoded.IterationCount,
-                decoded.MemorySizeKb,
-                decoded.DegreeOfParallelism,
-                storedHashBytes.Length);
+            byte[] computedHash = ComputeHash(password, saltBytes, decoded.IterationCount, decoded.MemorySizeKb, decoded.DegreeOfParallelism, storedHashBytes.Length);
 
             if (computedHash.Length != storedHashBytes.Length)
             {
@@ -135,13 +110,7 @@ namespace Canducci.GeneratePassword.Argon2id
             return FixedTimeEquals(computedHash, storedHashBytes);
         }
 
-        private static byte[] ComputeHash(
-            string password,
-            byte[] salt,
-            int iterations,
-            int memorySizeKb,
-            int degreeOfParallelism,
-            int hashBytesLength)
+        private static byte[] ComputeHash(string password, byte[] salt, int iterations, int memorySizeKb, int degreeOfParallelism, int hashBytesLength)
         {
             byte[] passwordBytes = System.Text.Encoding.UTF8.GetBytes(password);
 
@@ -234,6 +203,43 @@ namespace Canducci.GeneratePassword.Argon2id
             {
                 throw new ArgumentException("Password cannot be empty.", paramName);
             }
+        }
+
+
+        public PasswordVerificationResult Verify(string password, string encodedValue)
+        {
+            bool verified = ValidEncoded(password, encodedValue);
+
+            if (!verified)
+            {
+                return new PasswordVerificationResult(false, false);
+            }
+
+            return new PasswordVerificationResult(true, NeedsRehash(encodedValue));
+        }
+
+        public bool NeedsRehash(string encodedValue)
+        {
+            ValidateConfiguration(Configuration);
+
+            if (!Argon2idValue.TryDecode(encodedValue, out Argon2idEncodedValue decoded))
+            {
+                return true;
+            }
+
+            if (decoded.IterationCount <= 0 || decoded.MemorySizeKb <= 0 || decoded.DegreeOfParallelism <= 0)
+            {
+                return true;
+            }
+
+            bool hasStrongerParameters = decoded.IterationCount > Configuration.IterationCount || decoded.MemorySizeKb > Configuration.MemorySizeKb || decoded.DegreeOfParallelism > Configuration.DegreeOfParallelism;
+
+            if (hasStrongerParameters)
+            {
+                return false;
+            }
+
+            return decoded.IterationCount < Configuration.IterationCount || decoded.MemorySizeKb < Configuration.MemorySizeKb || decoded.DegreeOfParallelism < Configuration.DegreeOfParallelism;
         }
     }
 }
